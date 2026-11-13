@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2732" viewBox="0 0 2732 2732">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.12" y2="1">
+      <stop offset="0" stop-color="#F8EEDA"/>
+      <stop offset="0.45" stop-color="#F4CE84"/>
+      <stop offset="0.8" stop-color="#EDAE4E"/>
+      <stop offset="1" stop-color="#E29A33"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.49" r="0.5">
+      <stop offset="0" stop-color="#FFF6DD" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#FFE7AE" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#FFE7AE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="star" x1="0.35" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#FFFEFB"/>
+      <stop offset="0.55" stop-color="#FFF4D8"/>
+      <stop offset="1" stop-color="#F7DFA6"/>
+    </linearGradient>
+    <filter id="halo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="46"/></filter>
+  </defs>
+  <rect width="2732" height="2732" fill="url(#bg)"/>
+  <rect width="2732" height="2732" fill="url(#sun)"/>
+  <g transform="translate(1366,1366)">
+    <path d="M0,-520 L142,-142 L520,0 L142,142 L0,520 L-142,142 L-520,0 L-142,-142 Z" fill="#FFFFFF" opacity="0.45" filter="url(#halo)"/>
+    <path d="M0,-520 L142,-142 L520,0 L142,142 L0,520 L-142,142 L-520,0 L-142,-142 Z" fill="url(#star)"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+{
+  "name": "selah-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Selah — native app wrapper (Capacitor) of the Selah scripture-meditation web app. Local scheduled prayer-time reminders, offline, no server.",
+  "scripts": {
+    "build:web": "node scripts/build-web.js",
+    "sync": "cap sync",
+    "sync:ios": "cap sync ios",
+    "open:ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2",
+    "@capacitor/ios": "8.6.2",
+    "@capacitor/local-notifications": "8.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "8.6.2"
+  }
+}

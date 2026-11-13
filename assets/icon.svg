@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.15" y2="1">
+      <stop offset="0" stop-color="#F8EEDA"/>
+      <stop offset="0.42" stop-color="#F4CE84"/>
+      <stop offset="0.78" stop-color="#EDAE4E"/>
+      <stop offset="1" stop-color="#E29A33"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.44" r="0.56">
+      <stop offset="0" stop-color="#FFF6DD" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#FFE7AE" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#FFE7AE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="star" x1="0.35" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#FFFEFB"/>
+      <stop offset="0.55" stop-color="#FFF4D8"/>
+      <stop offset="1" stop-color="#F7DFA6"/>
+    </linearGradient>
+    <filter id="halo" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#sun)"/>
+  <g transform="translate(512,500)">
+    <path d="M0,-338 L92,-92 L338,0 L92,92 L0,338 L-92,92 L-338,0 L-92,-92 Z" fill="#FFFFFF" opacity="0.5" filter="url(#halo)"/>
+    <path d="M0,-338 L92,-92 L338,0 L92,92 L0,338 L-92,92 L-338,0 L-92,-92 Z" fill="url(#star)"/>
+    <path d="M0,-338 L36,-120 L0,-150 L-36,-120 Z" fill="#FFFFFF" opacity="0.55"/>
+  </g>
+</svg>

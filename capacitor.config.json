@@ -1,0 +1,10 @@
+{
+  "appId": "com.taiwoadegoke.selah",
+  "appName": "Selah",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "presentationOptions": ["banner", "sound"]
+    }
+  }
+}

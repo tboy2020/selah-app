@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# generated web layer (rebuilt by `npm run build:web`, then `npx cap sync`)
+/www/
+/ios/App/App/public/
+/android/app/src/main/assets/public/
+
+# iOS build artifacts
+/ios/App/build/
+/ios/App/DerivedData/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+/ios/App/Pods/
+
+# Android build artifacts
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/.idea/
+/android/captures/
+*.iml
+
+# tooling / scratch
+.DS_Store
+assets/_preview-icon.png
+_syntax_check.js
+*.log
