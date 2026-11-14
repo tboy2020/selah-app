@@ -32,6 +32,16 @@ Phase 2 is done in the browser once:
    values in `codemagic.yaml`, push to `main` → builds + signs + sends to **TestFlight**.
 4. Install from **TestFlight** on your iPhone.
 
+## Build the Android app (free — no Mac, no Android SDK, no yearly fee)
+Pushing to GitHub triggers **`.github/workflows/android-debug.yml`**, which builds an installable
+APK in the cloud. To get it on a phone:
+1. GitHub → the repo → **Actions** tab → open the latest **Android APK (sideload)** run.
+2. Download **`selah-android-apk`** from the run's **Artifacts**, unzip → `app-debug.apk`.
+3. On the Android phone, allow **install unknown apps** for your browser/Files app, open the APK, Install.
+
+Reminders work fully on Android (100% on‑device). A Google Play **Store** listing is a one‑time $25
+later and is **not** needed just to install the APK this way.
+
 ## Making the next app in the family
 Copy this folder, then: change `appId`/`appName` in `capacitor.config.json`, swap `src/` (the web app)
 and `assets/icon.svg`, run `build:web` → `cap sync` → `@capacitor/assets generate`, and give it its own
