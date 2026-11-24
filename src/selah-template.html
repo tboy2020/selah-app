@@ -1,3 +1,9 @@
+<!--
+  Selah App
+  © 2026 Taiwo Adegoke. All rights reserved.
+  This source code, design, and content are the property of Taiwo Adegoke.
+  Unauthorized copying, reuse, modification, or redistribution is prohibited.
+-->
 <meta charset="utf-8">
 <title>Selah</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -61,6 +67,8 @@ body{margin:0; font-family:var(--font-ui); color:var(--cream);
   display:inline-flex; align-items:center; gap:6px; justify-content:center}
 .prayed-stat{margin-top:9px; color:var(--ink-soft); font-size:13px; font-weight:600; text-align:center; cursor:pointer}
 .prayed-stat:hover{color:var(--goldtext)}
+.privlink{margin-top:11px; color:var(--ink-faint); font-size:11.5px; font-weight:600; cursor:pointer; letter-spacing:.02em; display:inline-flex; align-items:center; gap:5px; justify-content:center}
+.privlink:hover{color:var(--goldtext)}
 .walkwrap{flex:1; overflow-y:auto; padding:6px 2px 14px; display:flex; flex-direction:column; gap:15px}
 .walkbig{text-align:center; padding:12px 0 2px}
 .walkbig .num{font-family:var(--font-display); font-weight:600; font-size:56px; color:var(--goldtext); line-height:1}
@@ -326,6 +334,7 @@ body{margin:0; font-family:var(--font-ui); color:var(--cream);
     <div class="saved-link" id="savedLink" role="button" tabindex="0">★ <span id="savedCount">0</span> saved</div>
     <div class="prayed-stat" id="prayedStat" role="button" tabindex="0" hidden></div>
     <div class="saved-link" id="remLink" role="button" tabindex="0" hidden>🔔 Prayer times</div>
+    <div class="privlink" id="privLink" role="button" tabindex="0">🔒 Your privacy</div>
   </section>
 
   <section class="screen" id="walk" hidden>
@@ -338,6 +347,16 @@ body{margin:0; font-family:var(--font-ui); color:var(--cream);
     <div class="phead"><button class="back" data-home>‹</button><div class="ptitle">Prayer times</div></div>
     <div class="psub">Gentle reminders to come and be still before Him.</div>
     <div class="remwrap" id="remwrap"></div>
+  </section>
+
+  <section class="screen" id="privacy" hidden>
+    <div class="phead"><button class="back" data-home>‹</button><div class="ptitle">Your privacy</div></div>
+    <div class="psub">What Selah keeps — and what it never shares.</div>
+    <div class="remnote" style="max-width:34em; margin:0 auto; text-align:left">
+      <p style="margin:0 0 13px"><b>🔒 Everything stays on your phone.</b></p>
+      <p style="margin:0 0 13px">The verses you save, the prayer times you set, and whatever you bring before God are kept only on this device. Nothing you save, set, or pray is ever sent to us, to Apple or Google, or to anyone else.</p>
+      <p style="margin:0">Selah has no sign-in and no account — there is nothing to log into, and nothing of yours for anyone else to see.</p>
+    </div>
   </section>
 
   <section class="screen" id="needs" hidden>
@@ -434,7 +453,7 @@ var ATTRS=__ATTRS__;
   function clockWorld(){ var h=new Date().getHours(); return h<5?'midnight':h<11?'dawn-b':h<17?'dawn-a':h<21?'candlelit':'midnight'; }
   function applyWorld(){ var royal=(!$('behold').hidden)||(!$('feed').hidden&&S.mode==='behold'); var w=royal?'royal':clockWorld(); if(APP.getAttribute('data-world')!==w) APP.setAttribute('data-world',w); }
 
-  function go(id){ ['home','needs','read','behold','feed','walk','reminders'].forEach(function(s){ $(s).hidden=(s!==id); }); if(id!=='feed') stopRest(); applyWorld(); }
+  function go(id){ ['home','needs','read','behold','feed','walk','reminders','privacy'].forEach(function(s){ $(s).hidden=(s!==id); }); if(id!=='feed') stopRest(); applyWorld(); }
 
   // ----- feeds -----
   function startFlow(){ S.mode='flow'; S.feed=noRepeat(shuffle(FLOW)); begin(); }
@@ -644,6 +663,7 @@ var ATTRS=__ATTRS__;
   tap($('savedLink'),startSaved);
   tap($('prayedStat'), openWalk);
   tap($('remLink'), openReminders);
+  tap($('privLink'), function(){ go('privacy'); });
   if(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()){ var _rl=$('remLink'); if(_rl)_rl.hidden=false; }
   if(LNplug){
     LNplug.addListener('localNotificationActionPerformed', function(a){ try{ if(a.actionId && a.actionId!=='tap')return; var sit=a.notification && a.notification.extra && a.notification.extra.situation; openFromReminder(sit); }catch(e){} });
