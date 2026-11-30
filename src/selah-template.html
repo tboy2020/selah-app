@@ -58,9 +58,9 @@ body{margin:0; font-family:var(--font-ui); color:var(--cream);
 .door .go{margin-left:auto; color:var(--goldtext); font-size:20px; flex:none}
 .pacing{margin-top:22px}
 .plabel{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:9px}
-.seg{display:inline-flex; background:rgba(255,255,255,.06); border:1px solid var(--glass-line); border-radius:999px; padding:4px}
-.seg button{font-family:var(--font-ui); font-weight:700; font-size:14px; border:0; cursor:pointer; color:var(--ink-soft);
-  background:transparent; padding:8px 20px; border-radius:999px; transition:.2s}
+.seg{display:flex; background:rgba(255,255,255,.06); border:1px solid var(--glass-line); border-radius:999px; padding:4px; gap:2px}
+.seg button{flex:1; font-family:var(--font-ui); font-weight:700; font-size:13.5px; border:0; cursor:pointer; color:var(--ink-soft);
+  background:transparent; padding:8px 10px; border-radius:999px; transition:.2s; white-space:nowrap}
 .seg button.on{background:linear-gradient(180deg,#ffdf7a,var(--gold)); color:#2a2208}
 .phint{font-size:12.5px; color:var(--ink-faint); margin-top:10px; min-height:1.2em}
 .saved-link{margin-top:20px; color:var(--goldtext); font-size:13.5px; font-weight:700; cursor:pointer;
@@ -216,6 +216,14 @@ body{margin:0; font-family:var(--font-ui); color:var(--cream);
   border:1px solid var(--glass-line); border-radius:12px; padding:10px 13px; cursor:pointer; display:inline-flex; align-items:center; gap:6px}
 .aloud.speaking{color:var(--goldtext); border-color:rgba(232,192,98,.5)}
 .abideline{margin-top:11px; font-family:var(--font-display); font-style:italic; font-size:14px; color:var(--goldtext); text-align:center}
+/* Guided mode — "Have you said the prayer?" confirmation */
+.askrow{display:flex; flex-direction:column; align-items:center; gap:11px; width:100%; max-width:340px; margin-top:14px; animation:prise .4s cubic-bezier(.2,.7,.2,1)}
+.askq{font-family:var(--font-display); font-style:italic; font-size:17px; color:var(--goldtext); text-align:center; line-height:1.4}
+.askbtns{display:flex; flex-direction:column; gap:9px; width:100%}
+.askyes{font-family:var(--font-ui); font-weight:800; font-size:16px; color:#2a2208; background:linear-gradient(180deg,#ffdf7a,var(--gold)); border:0; border-radius:14px; padding:14px; cursor:pointer; box-shadow:0 7px 0 #b9860b; transition:transform .1s,box-shadow .1s}
+.askyes:active{transform:translateY(4px); box-shadow:0 3px 0 #b9860b}
+.askno{font-family:var(--font-ui); font-weight:700; font-size:14px; color:var(--ink-soft); background:rgba(255,255,255,.05); border:1px solid var(--glass-line); border-radius:14px; padding:12px; cursor:pointer}
+.askno:active{transform:scale(.98)}
 /* While praying: top-anchor so the verse leads; auto-fit (--pfit) shrinks verse+prayer until BOTH fit one screen — no scrolling needed. */
 #center.praying{gap:10px; padding-right:60px; padding-bottom:18px; justify-content:safe flex-start;
   --vfs:clamp(18px,4.8vw,23px); --pfs:15.5px}
@@ -300,6 +308,7 @@ body{margin:0; font-family:var(--font-ui); color:var(--cream);
 .app[data-world^="dawn"] .shareclose,
 .app[data-world^="dawn"] .we-btn,
 .app[data-world^="dawn"] .rembtn,
+.app[data-world^="dawn"] .askyes,
 .app[data-world^="dawn"] .seg button.on{ border:1px solid var(--hair) }
 
 /* Dark floating overlays keep light-on-dark text in every world */
@@ -328,7 +337,7 @@ body{margin:0; font-family:var(--font-ui); color:var(--cream);
     </div>
     <div class="pacing">
       <div class="plabel">Pace</div>
-      <div class="seg" id="seg"><button data-pace="swipe" class="on">Swipe</button><button data-pace="rest">Rest</button></div>
+      <div class="seg" id="seg"><button data-pace="swipe" class="on">Swipe</button><button data-pace="rest">Rest</button><button data-pace="guided">Guided</button></div>
       <div class="phint" id="phint">You move it — swipe when you're ready.</div>
     </div>
     <div class="saved-link" id="savedLink" role="button" tabindex="0">★ <span id="savedCount">0</span> saved</div>
@@ -399,11 +408,18 @@ body{margin:0; font-family:var(--font-ui); color:var(--cream);
         <div class="prayer" id="prayerPanel" hidden>
           <div class="ptag" id="ptag">Pray</div>
           <p class="ptext" id="ptext"></p>
-          <div class="pcontrols">
+          <div class="pcontrols" id="pcontrols">
             <button class="aloud" id="aloudBtn">🔊 Pray aloud</button>
             <button class="amenbtn" id="amenBtn">Amen · prayed</button>
           </div>
           <div class="abideline" id="abideline" hidden></div>
+        </div>
+        <div class="askrow" id="askRow" hidden>
+          <div class="askq" id="askQ">Have you said the prayer?</div>
+          <div class="askbtns">
+            <button class="askyes" id="askYes">Yes · continue 🙏</button>
+            <button class="askno" id="askNo">Not yet — read it again</button>
+          </div>
         </div>
       </div>
     </div>
@@ -434,6 +450,12 @@ var ATTRS=__ATTRS__;
   // ----- derive flat pools from THEMES -----
   var FLOW=[]; THEMES.forEach(function(th){ th.verses.forEach(function(v){ FLOW.push({t:v.t, r:v.r, tag:th.tag, theme:th.id, p:v.p}); }); });
   var ATTRPOOL=[]; ATTRS.forEach(function(a){ a.verses.forEach(function(v){ ATTRPOOL.push({t:v.t, r:v.r, tag:(v.name||a.tag), theme:a.id, a:v.a}); }); });
+  // ref -> prayer/adoration, so verses saved before prayers were stored can still be read with their prayer
+  var PRAYER_BY_REF=null;
+  function prayerIndex(){ if(PRAYER_BY_REF) return PRAYER_BY_REF; PRAYER_BY_REF={};
+    FLOW.forEach(function(v){ if(v.p&&!PRAYER_BY_REF[v.r]) PRAYER_BY_REF[v.r]={p:v.p}; });
+    ATTRPOOL.forEach(function(v){ if(v.a&&!PRAYER_BY_REF[v.r]) PRAYER_BY_REF[v.r]={a:v.a}; });
+    return PRAYER_BY_REF; }
 
   function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
   function refspeak(s){return String(s).replace(/\b([123])\s+(Samuel|Kings|Chronicles|Corinthians|Thessalonians|Timothy|Peter|John)\b/g,function(m,d,b){return (d==='1'?'First':d==='2'?'Second':'Third')+' '+b;}).replace(/(\d)\s*:\s*(\d)/g,'$1 verse $2').replace(/(\d)\s*[-–—]\s*(\d)/g,'$1 to $2');}
@@ -461,8 +483,10 @@ var ATTRS=__ATTRS__;
   function startAttr(sel){ S.mode='behold'; var pool=ATTRPOOL.filter(function(v){return sel.indexOf(v.theme)>=0;}); if(!pool.length)pool=ATTRPOOL; S.feed=noRepeat(shuffle(pool)); begin(); }
   function startBeholdAll(){ S.mode='behold'; S.feed=noRepeat(shuffle(ATTRPOOL)); begin(); }
   function startBible(bi,ci){ S.mode='bible'; S.ptr={bi:bi, ci:ci||1, vi:0}; begin(); }
-  function startSaved(){ var keys=Object.keys(SAVED); if(!keys.length){ toast('Heart a verse to save it here'); return; } S.mode='saved'; S.feed=keys.map(function(k){return SAVED[k];}); begin(); }
-  function begin(){ S.i=0; S.n=1; go('feed'); syncControls(); render(0); if(S.pace==='rest') startRest(); }
+  function startSaved(){ var keys=Object.keys(SAVED); if(!keys.length){ toast('Heart a verse to save it here'); return; } S.mode='saved';
+    S.feed=keys.map(function(k){ var s=SAVED[k]||{}; var c={t:s.t, r:s.r, tag:s.tag, theme:s.theme, n:s.n, p:s.p, a:s.a, bible:s.bible};
+      if(!c.p&&!c.a&&!c.bible){ var hit=prayerIndex()[c.r]; if(hit){ c.p=hit.p; c.a=hit.a; } } return c; }); begin(); }
+  function begin(){ S.i=0; S.n=1; if(isAuto()) ensureVoice(); go('feed'); syncControls(); render(0); if(isAuto()) startRest(); }
 
   // ----- bible pointer -----
   function chapCount(b){ return Object.keys(KJV[b]).length; }
@@ -492,6 +516,7 @@ var ATTRS=__ATTRS__;
   }
   function advance(dir){
     if(S.animating) return; S.animating=true;
+    rest.gen++; cancelAnimationFrame(rest.raf); rest.wCb=null; rest.speaking=false; hideAsk();
     try{if('speechSynthesis' in window) speechSynthesis.cancel();}catch(e){}
     var va=$('va'); va.classList.add(dir>0?'lu':'ld');
     setTimeout(function(){
@@ -499,31 +524,85 @@ var ATTRS=__ATTRS__;
       else { S.i=(S.i+dir+S.feed.length)%S.feed.length; S.n=Math.max(1,S.n+dir); }
       render(dir);
       va.classList.remove('lu','ld'); va.classList.add(dir>0?'eu':'ed'); void va.offsetWidth; va.classList.remove('eu','ed');
-      setTimeout(function(){ S.animating=false; if(S.pace==='rest') startRest(); }, 300);
+      setTimeout(function(){ S.animating=false; if(isAuto()) startRest(); }, 300);
     }, 300);
   }
 
-  // ----- Rest mode -----
-  var rest={raf:0, paused:false, start:0, dwell:0, elapsed:0, phase:'behold'};
-  function dwellFor(text){ var w=(text||'').split(/\s+/).length; return Math.min(45000, Math.max(10000, w*600+7000)); }
-  function stopRest(){ cancelAnimationFrame(rest.raf); rest.raf=0; $('restbar').hidden=true; $('restfill').style.width='0'; }
-  function startRest(){ if(S.pace!=='rest'){ stopRest(); return; } cancelAnimationFrame(rest.raf);
-    var c=getCard(); rest.phase='behold'; rest.dwell=dwellFor(c&&c.t); rest.start=performance.now(); rest.paused=false; rest.elapsed=0;
-    if(c&&(c.p||c.a)){ $('respond').hidden=false; $('prayBtn').hidden=true; $('prayerPanel').hidden=true; }
-    $('restbar').hidden=false; setStatus(); if(VOICE) speakCurrent(); tickRest(); }
-  function tickRest(){ if(S.pace!=='rest'||rest.paused) return; var el=performance.now()-rest.start, p=Math.min(1,el/rest.dwell);
-    $('restfill').style.width=(p*100)+'%'; if(p>=1){ restPhaseEnd(); return; } rest.raf=requestAnimationFrame(tickRest); }
-  function restPhaseEnd(){ var c=getCard();
-    if(rest.phase==='behold' && c && (c.p||c.a)){ rest.phase='pray'; revealPrayer(); rest.dwell=prayDwell(c.p||c.a); rest.start=performance.now(); rest.elapsed=0; setStatus(); if(VOICE) speakText(c.p||c.a); tickRest(); }
-    else if(rest.phase==='pray'){ amenSeal(); rest.phase='abide'; rest.dwell=2800; rest.start=performance.now(); rest.elapsed=0; setStatus(); tickRest(); }
-    else { advance(1); } }
-  function pauseRest(){ if(S.pace!=='rest'||rest.paused)return; rest.paused=true; cancelAnimationFrame(rest.raf); rest.elapsed=performance.now()-rest.start; try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){} setStatus(); }
-  function resumeRest(){ if(S.pace!=='rest'||!rest.paused)return; rest.paused=false; rest.start=performance.now()-rest.elapsed; setStatus(); tickRest(); }
+  // ----- Rest / Guided mode: auto read-aloud with natural, speech-driven pauses -----
+  //   Rest   = glides by itself, reads aloud, meditative (no prayer count)
+  //   Guided = reads word + prayer, gives quiet time, then asks "Have you said the prayer?"
+  //            Yes -> counts it and moves on · Not yet -> reads the prayer again
+  var BREATH=1500, CHAP_GAP=600, CHAP_REST=3600;   // ms between beats / verses / chapters
+  var rest={phase:'behold', paused:false, raf:0, gen:0, wStart:0, wDur:0, wLeft:0, wCb:null, speaking:false};
+  function isAuto(){ return S.pace==='rest'||S.pace==='guided'; }
+  function dwellFor(text){ var w=(text||'').split(/\s+/).length; return Math.min(30000, Math.max(6500, w*360+2500)); }   // silent reading time
+  function prayTime(text){ var w=(text||'').split(/\s+/).length; return Math.min(9000, Math.max(3200, w*210+2000)); }    // quiet time to pray
+  function ensureVoice(){ if(!VOICE){ VOICE=true; try{localStorage.setItem('selah_voice','1');}catch(e){} syncControls(); } }
 
-  function setStatus(){ var st=$('status');
-    if(S.pace==='rest') st.innerHTML = rest.paused ? 'Paused · tap to resume' : (rest.phase==='pray' ? 'Pray along · tap to pause' : (rest.phase==='abide' ? 'Resting in Him…' : 'Resting · tap to pause'));
+  function stopRest(){ cancelAnimationFrame(rest.raf); rest.raf=0; rest.wCb=null; rest.speaking=false; rest.gen++;
+    try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+    $('restbar').hidden=true; $('restfill').style.width='0'; hideAsk(); }
+
+  // fill the rest bar over `dur` ms, then run cb — pausable
+  function waitBar(dur, cb){ cancelAnimationFrame(rest.raf); rest.wDur=dur; rest.wStart=performance.now(); rest.wLeft=dur; rest.wCb=cb; stepWait(); }
+  function stepWait(){ if(!isAuto()||rest.paused||!rest.wCb) return;
+    var el=performance.now()-rest.wStart, p=rest.wDur?Math.min(1,el/rest.wDur):1;
+    $('restfill').style.width=(p*100)+'%';
+    if(p>=1){ var cb=rest.wCb; rest.wCb=null; cb(); return; }
+    rest.raf=requestAnimationFrame(stepWait); }
+
+  // read `text` aloud (if Voice on) THEN a natural pause, then cb — so it glides off the voice, no cut-off / dead air
+  function readThen(text, pauseMs, cb){ var g=++rest.gen; $('restfill').style.width='0';
+    if(VOICE && ('speechSynthesis' in window)){ rest.speaking=true; setStatus();
+      speakText(text, function(){ if(g!==rest.gen || !isAuto() || rest.paused) return; rest.speaking=false; setStatus(); waitBar(pauseMs, cb); }); }
+    else { rest.speaking=false; waitBar(dwellFor(text)+pauseMs, cb); } }
+
+  function startRest(){ if(!isAuto()){ stopRest(); return; }
+    cancelAnimationFrame(rest.raf); rest.paused=false; rest.wCb=null; rest.gen++; hideAsk();
+    $('restbar').hidden=false; $('restfill').style.width='0';
+    var c=getCard(); if(c&&(c.p||c.a)){ $('respond').hidden=false; $('prayBtn').hidden=true; $('prayerPanel').hidden=true; }
+    phaseBehold(); }
+
+  function phaseBehold(){ var c=getCard(); if(!c) return; rest.phase='behold'; setStatus();
+    if(S.mode==='bible'){ readThen(c.t, lastOfChapter()?CHAP_REST:CHAP_GAP, function(){ advance(1); }); return; }  // read a whole chapter, rest at its end
+    var beat=c.p||c.a;
+    if(beat) readThen(c.t, BREATH, phasePray);
+    else readThen(c.t, 1400, function(){ advance(1); }); }
+
+  function phasePray(){ if(!isAuto()||rest.paused) return; var c=getCard(), beat=c&&(c.p||c.a); if(!beat){ advance(1); return; }
+    rest.phase='pray'; revealPrayer(); setStatus();
+    readThen(beat, prayTime(beat), function(){
+      if(S.pace==='guided') phaseAsk();
+      else { rest.phase='abide'; setStatus(); waitBar(2600, function(){ advance(1); }); } }); }
+
+  function phaseAsk(){ rest.phase='ask'; showAsk(); setStatus();
+    if(VOICE && ('speechSynthesis' in window)) speakText(respondMode==='adore'?'Have you adored Him?':'Have you said the prayer?');
+    $('restfill').style.width='100%'; }   // no timer here — it waits for your answer
+
+  function answerYes(){ if(rest.phase!=='ask') return; hideAsk(); amenSeal(); rest.phase='abide'; setStatus(); waitBar(2200, function(){ advance(1); }); }
+  function answerNo(){ if(rest.phase!=='ask') return; hideAsk(); phasePray(); }   // read the prayer again
+
+  function showAsk(){ var a=$('askRow'); if(!a) return; $('askQ').textContent=respondMode==='adore'?'Have you adored Him?':'Have you said the prayer?'; a.hidden=false; fitPraying(); }
+  function hideAsk(){ var a=$('askRow'); if(a) a.hidden=true; }
+  function lastOfChapter(){ if(S.mode!=='bible'||!S.ptr||!KJV) return false; var p=S.ptr, b=BOOKS[p.bi]; return (p.vi+1) >= KJV[b][String(p.ci)].length; }
+
+  function pauseRest(){ if(!isAuto()||rest.paused) return; rest.paused=true; rest.gen++; cancelAnimationFrame(rest.raf);
+    try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){} rest.speaking=false; setStatus(); }
+  function resumeRest(){ if(!isAuto()||!rest.paused) return; rest.paused=false; setStatus();
+    if(rest.phase==='ask') return;                                   // the question waits for a tap
+    if(rest.phase==='pray') phasePray();                             // re-read the prayer
+    else if(rest.phase==='abide') waitBar(2000, function(){ advance(1); });
+    else phaseBehold(); }                                            // re-read the word
+
+  function setStatus(){ var st=$('status'); if(!st) return;
+    if(isAuto()){ st.innerHTML = rest.paused ? 'Paused · tap to resume'
+      : rest.phase==='ask' ? 'Tap “Yes” once you have prayed'
+      : rest.phase==='abide' ? 'Resting in Him…'
+      : rest.speaking ? (rest.phase==='pray' ? 'Reading the prayer…' : 'Reading the word…')
+      : (rest.phase==='pray' ? 'Pray along · tap to pause' : 'Be still · tap to pause'); }
     else st.innerHTML = '<svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg><span>Swipe up for the next word</span>'; }
-  function syncControls(){ $('paceToggle').innerHTML = S.pace==='rest' ? '🌙 Rest' : '🌊 Swipe'; $('paceToggle').classList.toggle('on', S.pace==='rest');
+  function syncControls(){ var lbl = S.pace==='guided' ? '🎧 Guided' : S.pace==='rest' ? '🌙 Rest' : '🌊 Swipe';
+    $('paceToggle').innerHTML = lbl; $('paceToggle').classList.toggle('on', isAuto());
     $('voiceToggle').innerHTML = VOICE ? '🔊 Voice' : '🔇 Voice'; $('voiceToggle').classList.toggle('on', VOICE); setStatus(); }
 
   function speakCurrent(){ try{ if(!('speechSynthesis' in window)) return; speechSynthesis.cancel(); var c=getCard(); if(!c)return;
@@ -553,7 +632,8 @@ var ATTRS=__ATTRS__;
   function resetRespond(c){ $('center').classList.remove('praying'); try{$('center').scrollTop=0; $('center').style.setProperty('--pfit','1');}catch(e){}
     var txt=c&&(c.p||c.a); var isAdore=!!(c&&!c.p&&c.a); $('respond').hidden=!txt; if(!txt)return;
     respondMode=isAdore?'adore':'pray';
-    $('ptext').textContent=txt; $('prayerPanel').hidden=true; $('prayBtn').hidden=(S.pace==='rest');
+    $('ptext').textContent=txt; $('prayerPanel').hidden=true; $('prayBtn').hidden=isAuto();
+    var pc0=$('pcontrols'); if(pc0) pc0.hidden=false; hideAsk();
     $('ptag').textContent=isAdore?'Adore':'Pray';
     $('prayBtn').innerHTML=isAdore?'<span class="k">🙌</span> Adore Him':'<span class="k">🙏</span> Pray this';
     var al=$('aloudBtn'); al.classList.remove('speaking'); al.textContent=isAdore?'🔊 Adore aloud':'🔊 Pray aloud';
@@ -564,6 +644,7 @@ var ATTRS=__ATTRS__;
       for(var i=0,f=1; i<14 && c.scrollHeight>c.clientHeight+1 && f>0.6; i++){ f-=0.04; c.style.setProperty('--pfit', f.toFixed(2)); }
     }catch(e){} }
   function revealPrayer(){ $('prayerPanel').hidden=false; $('prayBtn').hidden=true; $('center').classList.add('praying');
+    var pc1=$('pcontrols'); if(pc1) pc1.hidden=isAuto();   // in Rest/Guided the engine reads + seals; hide the manual controls
     // scripture + prayer must fit ONE screen together (scrolling isn't an option in Rest): shrink to fit, then pin the verse at the top
     fitPraying(); try{ $('center').scrollTop=0; }catch(e){} }
   addEventListener('resize', function(){ if($('center')&&$('center').classList.contains('praying')) fitPraying(); });
@@ -659,7 +740,10 @@ var ATTRS=__ATTRS__;
   Array.prototype.forEach.call(document.querySelectorAll('#seg button'),function(b){
     b.addEventListener('click',function(){ S.pace=b.getAttribute('data-pace');
       Array.prototype.forEach.call(document.querySelectorAll('#seg button'),function(x){x.classList.toggle('on',x===b);});
-      $('phint').textContent = S.pace==='rest' ? "It moves slowly by itself — read, breathe, meditate. Tap to pause." : "You move it — swipe when you're ready."; }); });
+      if(isAuto()) ensureVoice();
+      $('phint').textContent = S.pace==='guided' ? "Hands-free — it reads the word and the prayer, gives you time, then asks if you've prayed."
+        : S.pace==='rest' ? "It glides by itself, reading aloud — read, breathe, meditate. Tap to pause."
+        : "You move it — swipe when you're ready."; }); });
   tap($('savedLink'),startSaved);
   tap($('prayedStat'), openWalk);
   tap($('remLink'), openReminders);
@@ -747,23 +831,25 @@ var ATTRS=__ATTRS__;
   tap($('startGen'),function(){ if(KJV) startBible(0,1); });
 
   tap($('saveBtn'),function(){ var c=getCard(); if(!c)return;
-    if(SAVED[c.r]) delete SAVED[c.r]; else SAVED[c.r]={tag:c.tag,t:c.t,r:c.r,theme:c.theme,n:c.n};
+    if(SAVED[c.r]) delete SAVED[c.r]; else SAVED[c.r]={tag:c.tag,t:c.t,r:c.r,theme:c.theme,n:c.n,p:c.p,a:c.a,bible:c.bible};
     saveStore(); $('saveBtn').classList.toggle('on',!!SAVED[c.r]); $('saveBtn').classList.add('pop'); setTimeout(function(){$('saveBtn').classList.remove('pop');},160);
     toast(SAVED[c.r]?'Saved to your verses':'Removed'); });
   tap($('hearBtn'),function(){ if(!('speechSynthesis' in window)){toast('Reads aloud in the app');return;} speakCurrent(); toast('🔊 Reading aloud…'); });
   tap($('shareBtn'), openShare);
   tap($('shareClose'), function(){ $('shareov').hidden=true; });
   $('shareov').addEventListener('click', function(e){ if(e.target===$('shareov')) $('shareov').hidden=true; });
-  tap($('paceToggle'),function(){ S.pace=(S.pace==='rest')?'swipe':'rest'; syncControls(); resetRespond(getCard()); if(S.pace==='rest')startRest(); else stopRest(); });
+  tap($('paceToggle'),function(){ S.pace = S.pace==='swipe'?'rest':S.pace==='rest'?'guided':'swipe'; if(isAuto())ensureVoice(); syncControls(); resetRespond(getCard()); if(isAuto())startRest(); else stopRest(); });
   tap($('prayBtn'), function(){ revealPrayer(); });
   tap($('aloudBtn'), function(){ var b=$('aloudBtn'); var c=getCard(); var txt=c&&(c.p||c.a); if(!txt)return;
     var lbl=respondMode==='adore'?'🔊 Adore aloud':'🔊 Pray aloud', lbl2=respondMode==='adore'?'🔊 Adore again':'🔊 Pray again';
     if(b.classList.contains('speaking')){ try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){} b.classList.remove('speaking'); b.textContent=lbl; return; }
     b.classList.add('speaking'); b.textContent='⏸ Stop'; speakText(txt, function(){ b.classList.remove('speaking'); b.textContent=lbl2; }); });
   tap($('amenBtn'), amenSeal);
+  if($('askYes')) tap($('askYes'), answerYes);
+  if($('askNo')) tap($('askNo'), answerNo);
   tap($('voiceToggle'),function(){ VOICE=!VOICE; try{localStorage.setItem('selah_voice',VOICE?'1':'0');}catch(e){} syncControls(); if(!VOICE){try{speechSynthesis.cancel();}catch(e){}} });
-  tap($('status'),function(){ if(S.pace==='rest'){ rest.paused?resumeRest():pauseRest(); } else advance(1); });
-  $('center').addEventListener('click',function(e){ if(e.target.closest('#respond'))return; if(S.pace==='rest'){ rest.paused?resumeRest():pauseRest(); } });
+  tap($('status'),function(){ if(isAuto()){ if(rest.phase==='ask')return; rest.paused?resumeRest():pauseRest(); } else advance(1); });
+  $('center').addEventListener('click',function(e){ if(e.target.closest('#respond'))return; if(isAuto()){ if(rest.phase==='ask')return; rest.paused?resumeRest():pauseRest(); } });
 
   var y0=null, swScroll=false, app=$('app');
   function centerScrollable(){ var c=$('center'); return (c.scrollHeight-c.clientHeight)>4; }

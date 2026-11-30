@@ -28,3 +28,4 @@ xcuserdata/
 assets/_preview-icon.png
 _syntax_check.js
 *.log
+.claude/
